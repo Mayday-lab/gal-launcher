@@ -2,6 +2,15 @@
 
 极简的 PC 端 galgame 启动器：打开 → 选游戏 → 单击启动。没有搜索、收藏、日文环境转区。
 
+## 下载
+
+- 前往 [Releases](https://github.com/Mayday-lab/gal-launcher/releases/latest) 下载 `GalLauncher.zip`，解压得到 `GalLauncher.exe`，双击运行。
+- 需要 Windows 10 / 11（界面使用系统自带的 WebView2 运行时，装过 Edge 的电脑都有）。
+- 当前版本未做代码签名，首次运行如果出现 SmartScreen 提示，点「更多信息 → 仍要运行」。
+- 配置、自定义封面和留白背景保存在 exe 同目录的 `GalLauncher-data` 文件夹里；升级只替换 exe，不要覆盖这个文件夹。
+
+> 下面提到的 `E:\Projects\...`、`E:\WorkStudio\...` 是作者本机的开发路径，仅供构建 / 测试参考。
+
 - **成品（请从这里运行）**：`E:\Projects\GalLauncher\GalLauncher.exe`（约 3.4 MB，单文件，需要系统自带的 WebView2，Win10/11 装过 Edge 就有）
 - 数据：`E:\Projects\GalLauncher\GalLauncher-data\`（`config.json` 游戏列表与设置、`covers\` 自定义封面、`backgrounds\` 留白背景、`webview\` 界面缓存）
 - 技术：Tauri 2（Rust 后端 + WebView2），前端原生 HTML/CSS/JS
@@ -90,5 +99,4 @@ node tools/selftest.mjs
 ```
 
 第 2、3 项需要先有 `testdata`（`python tools/make-testdata.py`，假游戏 exe 来自 `E:\Projects\VibeCodingToolkit\scratch\fakegame` 的构建产物）。
-
 
