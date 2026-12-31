@@ -1,0 +1,97 @@
+/* ===== 方案 C · 留白：纯文字列表 + 可自定义背景与遮罩 ===== */
+.theme-list { background: #f6f4ee; color: #151515; font-family: var(--serif); overflow: hidden; --accent: #c2412b; --list-mask: .72; }
+
+/* 自定义背景：图片铺满，上面盖一层纸色遮罩（不透明度由滑块控制） */
+.list-bg { position: absolute; inset: 0; z-index: 0; background-position: center; background-size: cover; display: none; }
+.theme-list.has-bg .list-bg { display: block; }
+.list-bg::after { content: ""; position: absolute; inset: 0; background: #f6f4ee; opacity: var(--list-mask); }
+
+/* 左上角只留“添加游戏”和“背景”，不再显示主题名、计数和键盘提示 */
+.list-head {
+  position: absolute; left: 150px; right: 150px; top: 34px; z-index: 3;
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+}
+.list-add, .list-bgbtn {
+  font: 13px var(--sans); letter-spacing: .08em; color: #6f6b63;
+  padding: 7px 15px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, .15); transition: all .2s;
+}
+.list-add:hover, .list-bgbtn:hover, .list-bgbtn.is-on { background: #151515; color: #f6f4ee; border-color: #151515; }
+
+/* 背景设置面板 */
+.list-bgpanel {
+  position: absolute; right: 150px; top: 80px; z-index: 45; width: 268px; padding: 16px 16px 14px; border-radius: 12px;
+  background: rgba(24, 24, 28, .94); color: #ececf0; font: 13px var(--sans); letter-spacing: .04em;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .38), 0 0 0 1px rgba(255, 255, 255, .08);
+  opacity: 0; transform: translateY(-6px); pointer-events: none; transition: all .2s ease;
+}
+.list-bgpanel.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.list-bgpanel__row { display: flex; gap: 8px; }
+.list-bgpanel__row button {
+  flex: 1; padding: 8px 10px; border-radius: 8px; font: 12.5px var(--sans); letter-spacing: .06em;
+  background: rgba(255, 255, 255, .08); color: #ececf0; transition: background .15s;
+}
+.list-bgpanel__row button:hover { background: rgba(255, 255, 255, .16); }
+.list-bgpanel__row button:disabled { opacity: .35; cursor: default; }
+.list-bgpanel__row button.is-primary { background: #f2f2f4; color: #15161a; }
+.list-bgpanel__row button.is-primary:hover { background: #fff; }
+.list-bgpanel__label { display: flex; justify-content: space-between; margin: 14px 2px 8px; font-size: 12px; color: #b9bbc4; }
+.list-bgpanel__label b { font: 500 12px var(--mono); color: #fff; }
+.list-bgpanel input[type="range"] { width: 100%; accent-color: #f2f2f4; cursor: pointer; }
+.list-bgpanel__hint { margin-top: 10px; font-size: 11.5px; line-height: 1.6; color: #8b8d96; }
+
+/* 列表区域：超出窗口高度时可以上下滚动（原来直接溢出窗口，下面的游戏看不到也滚不到） */
+.list-rows {
+  position: absolute; left: 150px; right: 150px; top: 100px; bottom: 52px; z-index: 2;
+  overflow-y: auto; overflow-x: hidden; padding-right: 12px;
+  scrollbar-width: thin; scrollbar-color: rgba(20, 20, 20, .28) transparent;
+}
+.list-rows::-webkit-scrollbar { width: 6px; }
+.list-rows::-webkit-scrollbar-track { background: transparent; }
+.list-rows::-webkit-scrollbar-thumb { background: rgba(20, 20, 20, .24); border-radius: 3px; }
+.list-rows::-webkit-scrollbar-thumb:hover { background: rgba(20, 20, 20, .4); }
+.lrow {
+  position: relative; display: grid; grid-template-columns: 70px 1fr 130px 324px; align-items: center;
+  height: 62px; padding: 0 24px; overflow: hidden; cursor: pointer;
+  border-bottom: 1px solid rgba(20, 20, 20, .1);
+  transition: height .55s cubic-bezier(.2, .8, .2, 1), opacity .35s ease, background .35s ease;
+}
+.lrow:first-child { border-top: 1px solid rgba(20, 20, 20, .1); }
+.lrow__no { position: relative; font: 12px var(--mono); letter-spacing: .1em; color: #a09b90; transition: color .3s; }
+.lrow__no::after {
+  content: "▶"; position: absolute; left: 0; top: 1px; color: var(--accent); font-size: 11px;
+  opacity: 0; transform: translateX(-8px); transition: all .35s;
+}
+.lrow__t { font-size: 29px; font-weight: 500; line-height: 1; letter-spacing: .12em; transition: transform .55s cubic-bezier(.2, .8, .2, 1), color .3s; }
+.lrow__m { padding-right: 28px; text-align: right; font: 12.5px var(--sans); letter-spacing: .08em; color: #a09b90; }
+.lrow__cover {
+  position: absolute; right: 24px; top: 50%; width: 300px; height: 169px; margin-top: -84.5px; overflow: hidden;
+  clip-path: inset(0 0 0 100%); transform: translateX(30px) scale(1.04);
+  transition: clip-path .65s cubic-bezier(.2, .8, .2, 1), transform .65s cubic-bezier(.2, .8, .2, 1), opacity .5s ease;
+}
+.lrow__cover .cover__t { display: none; }
+
+.lrow:hover, .lrow.is-focus { height: 196px; }
+.lrow:hover .lrow__t, .lrow.is-focus .lrow__t { transform: translateX(18px); color: var(--accent); }
+.lrow:hover .lrow__no, .lrow.is-focus .lrow__no { color: transparent; }
+.lrow:hover .lrow__no::after, .lrow.is-focus .lrow__no::after { opacity: 1; transform: none; }
+.lrow:hover .lrow__cover, .lrow.is-focus .lrow__cover { clip-path: inset(0); transform: none; }
+.list-rows:hover .lrow:not(:hover), .list-rows.has-focus .lrow:not(.is-focus) { opacity: .36; }
+
+.theme-list.is-active .lrow { animation: rowIn .65s cubic-bezier(.2, .9, .3, 1) backwards; animation-delay: calc(var(--i) * 45ms + 100ms); }
+@keyframes rowIn { from { opacity: 0; transform: translateY(18px); } }
+
+/* 启动：一道朱红细线从左扫到右，随后整窗淡成留白 */
+.lrow__line { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.lrow.is-launching { background: rgba(194, 65, 43, .06); }
+.lrow.is-launching .lrow__line { transform: scaleX(1); transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
+.lrow.is-launching .lrow__cover { transform: scale(1.08); opacity: 0; }
+.list-launch {
+  position: absolute; inset: 0; z-index: 8; display: grid; place-items: center;
+  background: #f6f4ee; opacity: 0; pointer-events: none; transition: opacity .45s ease .5s;
+}
+.theme-list.is-launching .list-launch { opacity: 1; }
+.list-launch__t { position: relative; padding: 0 28px; background: #f6f4ee; font-size: 18px; font-weight: 500; letter-spacing: .42em; text-indent: .42em; }
+.list-launch__t b { color: var(--accent); font-weight: 600; }
+.list-launch__bar { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(20, 20, 20, .07); }
+.list-launch__bar i { position: absolute; left: 0; top: 0; width: 100%; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.theme-list.is-launching .list-launch__bar i { transform: scaleX(1); transition: transform 1.1s cubic-bezier(.4, 0, .2, 1) .3s; }

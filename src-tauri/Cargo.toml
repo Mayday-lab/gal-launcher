@@ -1,0 +1,33 @@
+[package]
+name = "gal-launcher"
+version = "0.1.0"
+edition = "2021"
+description = "极简 galgame 启动器"
+publish = false
+
+[lib]
+name = "gal_launcher_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# 核心逻辑在独立的 crate 里，测试不需要编译整套界面框架
+launcher-core = { path = "core" }
+# custom-protocol：把 ui/ 里的前端文件编译进 exe，不依赖开发服务器，也不需要 Tauri CLI
+tauri = { version = "2", features = ["custom-protocol"] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[features]
+# 自测专用：编译出来的 exe 固定打开 9555 调试端口（tools/e2e.mjs 用），正式版不带
+e2e = []
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

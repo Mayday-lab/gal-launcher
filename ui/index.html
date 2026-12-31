@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>游戏启动器</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/film.css">
+<link rel="stylesheet" href="css/list.css">
+<link rel="stylesheet" href="css/dream.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="viewport">
+  <div class="win-wrap" id="winWrap">
+    <div class="win" id="win">
+      <section class="theme theme-film" data-theme="film"></section>
+      <section class="theme theme-list" data-theme="list"></section>
+      <section class="theme theme-dream" data-theme="dream"></section>
+      <div class="drag-strip" data-tauri-drag-region></div>
+      <button class="win-close" id="winClose" title="关闭" aria-label="关闭">×</button>
+      <div class="theme-switch" id="themeSwitch">
+        <span>主题</span>
+        <button data-theme="film">放映厅</button>
+        <button data-theme="list">留白</button>
+        <button data-theme="dream">梦境</button>
+      </div>
+      <div class="ctx" id="ctx"></div>
+      <div class="modal" id="modal"></div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>

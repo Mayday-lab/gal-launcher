@@ -1,0 +1,52 @@
+/* ===== 方案 D · 梦境：黑色底 + 3D 封面流（展示区放大，底部收紧） ===== */
+.theme-dream { background: #050508; color: #fff; font-family: var(--serif); overflow: hidden; }
+/* 黑色底：只在下方留一点深紫色的余光；光斑用径向渐变画出来（不再用 blur 滤镜 + 无限位移动画，省 GPU） */
+.dream-bg { position: absolute; inset: 0; background: radial-gradient(110% 80% at 50% 108%, #1d1245 0%, #0c0a18 40%, #050508 100%); }
+.dream-bg i { position: absolute; border-radius: 50%; pointer-events: none; }
+.dream-bg .b1 { width: 900px; height: 900px; left: -320px; top: -360px; background: radial-gradient(circle, rgba(106, 60, 255, .34) 0%, rgba(106, 60, 255, .13) 36%, rgba(106, 60, 255, 0) 70%); }
+.dream-bg .b2 { width: 1000px; height: 1000px; right: -380px; top: -80px; background: radial-gradient(circle, rgba(194, 37, 127, .30) 0%, rgba(194, 37, 127, .12) 38%, rgba(194, 37, 127, 0) 70%); }
+.dream-bg .b3 { width: 900px; height: 900px; left: 22%; bottom: -420px; background: radial-gradient(circle, rgba(30, 79, 216, .28) 0%, rgba(30, 79, 216, .10) 40%, rgba(30, 79, 216, 0) 72%); }
+/* 星空静态渲染，不做常驻动画（避免空闲时持续占用 GPU） */
+.dream-stars { position: absolute; inset: 0; }
+.dream-stars i { position: absolute; border-radius: 50%; background: #fff; }
+
+/* 左上角只留“添加游戏” */
+.dream-head { position: absolute; left: 52px; right: 52px; top: 30px; z-index: 5; display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
+.dream-add {
+  font: 13px var(--sans); letter-spacing: .08em; color: #fff;
+  padding: 7px 15px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .32);
+  background: rgba(255, 255, 255, .07); transition: all .2s;
+}
+.dream-add:hover { background: #fff; color: #2a1766; }
+
+/* 封面流：横版卡片 400×260（与放映厅 / 留白的横版封面一致），当前封面放大到 1.3 倍（520×338） */
+.dream-flow { position: absolute; left: 50%; top: 342px; width: 0; height: 0; z-index: 4; perspective: 1600px; }
+.dcard {
+  position: absolute; left: -200px; top: -130px; width: 400px; height: 260px; cursor: pointer;
+  transition: transform .75s cubic-bezier(.2, .9, .25, 1), opacity .5s ease, filter .7s ease;
+}
+.dcard .cover { border-radius: 7px; box-shadow: 0 34px 70px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .12); }
+.dcard.is-current .cover { box-shadow: 0 44px 96px rgba(0, 0, 0, .6), 0 0 80px rgba(255, 255, 255, .22), 0 0 0 1px rgba(255, 255, 255, .26); }
+.theme-dream.is-active .dcard { animation: cardFloat .9s cubic-bezier(.2, .9, .3, 1) backwards; animation-delay: calc(var(--i) * 60ms + 150ms); }
+@keyframes cardFloat { from { opacity: 0; margin-top: 60px; } }
+
+.dream-info { position: absolute; left: 0; right: 0; bottom: 36px; z-index: 5; text-align: center; }
+.dream-title { font-size: 36px; font-weight: 600; line-height: 1.2; letter-spacing: .34em; text-indent: .34em; text-shadow: 0 0 26px rgba(255, 255, 255, .5); }
+.dream-sub { margin-top: 6px; font: italic 14px var(--latin-serif); letter-spacing: .24em; opacity: .72; }
+.dream-meta { margin-top: 10px; font: 12px var(--sans); letter-spacing: .2em; opacity: .58; }
+.dream-play { margin-top: 14px; font: 13px var(--sans); letter-spacing: .42em; text-indent: .42em; }
+
+.dream-fx { position: absolute; inset: 0; width: 1280px; height: 800px; z-index: 9; pointer-events: none; }
+
+/* 启动：封面放大消散成光点，背景染成游戏主色 */
+.dcard.is-launching {
+  transform: translate3d(0, -8px, 0) scale(1.9) !important; opacity: 0; filter: blur(14px);
+  transition: transform .9s cubic-bezier(.3, 0, .3, 1), opacity .8s ease, filter .8s ease !important;
+}
+.dream-launch {
+  position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; opacity: 0; pointer-events: none;
+  background: radial-gradient(80% 80% at 50% 45%, var(--c2, #5b1f73), var(--c1, #120e2e) 72%, #090720);
+  transition: opacity .8s ease .25s;
+}
+.theme-dream.is-launching .dream-launch { opacity: 1; }
+.dream-launch span { font-size: 20px; font-weight: 600; letter-spacing: .5em; text-indent: .5em; text-shadow: 0 0 22px rgba(255, 255, 255, .55); }
