@@ -91,44 +91,4 @@ node tools/selftest.mjs
 
 第 2、3 项需要先有 `testdata`（`python tools/make-testdata.py`，假游戏 exe 来自 `E:\Projects\VibeCodingToolkit\scratch\fakegame` 的构建产物）。
 
-## 数字签名
 
-本机 Windows SDK 自带 `signtool.exe`，签名脚本是 `tools\sign.ps1`。
-
-- **不签**：自用没问题，别的电脑上 SmartScreen 可能提示一次，点"更多信息 → 仍要运行"。
-- **自签名**（免费，只在自己电脑上受信任）：
-
-  ```powershell
-  # 1. 生成代码签名证书并导出 pfx
-  $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=GalLauncher" -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddYears(5)
-  $pwd = ConvertTo-SecureString -String "你的密码" -Force -AsPlainText
-  Export-PfxCertificate -Cert $cert -FilePath D:\certs\gal.pfx -Password $pwd
-
-  # 2. 让本机信任它：把证书导入"受信任的根证书颁发机构"和"受信任的发布者"
-  #    （certmgr.msc → 导出该证书的 .cer → 导入上面两个存储区）
-
-  # 3. 签名 + 验证
-  powershell -NoProfile -ExecutionPolicy Bypass -File tools\sign.ps1 -Exe E:\Projects\GalLauncher\GalLauncher.exe -Pfx D:\certs\gal.pfx -Password 你的密码
-  ```
-
-  其它电脑默认不信任自签名证书，要各自把证书导入"受信任的根证书颁发机构"和"受信任的发布者"，否则仍会提示。
-
-- **受信任的证书**（给别人的电脑用）：向 CA 购买代码签名证书（个人/组织 OV，或 EV），拿到 `.pfx` 或硬件 Key / 云签名后：
-
-  ```powershell
-  # pfx 文件
-  powershell -NoProfile -ExecutionPolicy Bypass -File tools\sign.ps1 -Exe E:\Projects\GalLauncher\GalLauncher.exe -Pfx D:\certs\gal.pfx -Password 密码
-  # 证书已装在系统证书存储 / USB Key（用 SHA1 指纹）
-  powershell -NoProfile -ExecutionPolicy Bypass -File tools\sign.ps1 -Exe E:\Projects\GalLauncher\GalLauncher.exe -Thumbprint <SHA1指纹>
-  ```
-
-  签名带 SHA-256 和 RFC 3161 时间戳（`http://timestamp.digicert.com`）。新证书没有下载信誉，SmartScreen 可能仍会提示一段时间。
-
-- 也可以让构建自动签：设置环境变量 `GAL_SIGN_PFX` + `GAL_SIGN_PFX_PASSWORD`，或 `GAL_SIGN_THUMBPRINT`，再运行 `build.ps1`。每次重新构建都要重签。
-
-## 已知限制
-
-- 「以管理员身份启动」会弹系统权限确认，自动测试无法代点，未纳入自动测试。
-- 封面不会自动更新：游戏换了封面图，右键「恢复自动封面」或「更换封面…」即可。
-- 标题只用文件夹名自动清理（去掉开头的 `[标签]` 和结尾的版本号），不合适的用右键重命名。
-- 成品放在工作区内运行时，部分游戏会因为沙箱限制写不了自己的配置而起不来（见开头说明）。
